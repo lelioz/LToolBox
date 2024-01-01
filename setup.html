@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LToolBox 設定密碼</title>
+<script>try{if(localStorage.getItem('ltb-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+:root{color-scheme:light;--bg:#EEF0EA;--card:#F8F9F5;--soft:#E4E8DF;--ink:#2E332D;--mute:#6E766C;--line:#D9DED4;--pri:#5E8B6E;--acc:#A8714C;--warn:#B0564A;--on:#FFFFFF}
+:root[data-theme=dark]{color-scheme:dark;--bg:#20241F;--card:#2A2F2A;--soft:#333933;--ink:#E2E5DC;--mute:#A3AA9F;--line:#3B423B;--pri:#8DBB9C;--acc:#D9A27E;--warn:#E28E80;--on:#1B1F1C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button{font:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 6px;max-width:560px;margin:0 auto}
+.top h1{margin:0;font-size:20px;line-height:1.25;white-space:nowrap;font-weight:700}
+.top h1 small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.pill{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;cursor:pointer;white-space:nowrap}
+.wrap{max-width:560px;margin:0 auto;padding:6px 16px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin-top:10px}
+.steps{display:flex;gap:8px;margin:4px 0 12px}
+.steps span{flex:1;text-align:center;font-size:13px;padding:6px 0;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.steps span.on{background:var(--pri);color:var(--on);font-weight:700}
+.note{font-size:14px;color:var(--mute);margin:0 0 14px}
+.note b{color:var(--acc)}
+.lbl{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.lbl b{color:var(--ink)}
+.field{display:flex;gap:8px}
+.field input{flex:1;font-size:16px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.field input:focus{outline:2px solid var(--pri);outline-offset:1px}
+.eye{min-width:64px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px;cursor:pointer}
+.meter{height:6px;border-radius:3px;background:var(--soft);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--warn);transition:width .2s}
+.mtx{font-size:12px;color:var(--mute);margin-top:4px}
+.big{display:block;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:12px;background:var(--pri);color:var(--on);font-size:17px;font-weight:700;cursor:pointer}
+.big:disabled{opacity:.6}
+.err{color:var(--warn);font-size:14px;min-height:1.4em;margin-top:8px}
+textarea{width:100%;height:140px;font:12px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.back{display:block;text-align:center;margin-top:14px;font-size:14px;color:var(--pri)}
+#out{display:none}
+</style>
+</head>
+<body>
+<div class="top"><h1>設定密碼<small>LToolBox</small></h1><button class="pill" id="theme" type="button"></button></div>
+<div class="wrap">
+  <div class="panel" id="form">
+    <div class="steps"><span class="on">① 輸入密碼</span><span>② 貼給 Claude</span></div>
+    <p class="note">密碼只在這台裝置的瀏覽器裡使用，不會傳到任何地方。<b>忘記密碼時</b>回到這頁重設，再請 Claude 重新加密即可。</p>
+    <label class="lbl" for="p1"><b>新密碼</b>（至少 10 個字元）</label>
+    <div class="field"><input id="p1" type="password" autocomplete="new-password"><button class="eye" data-for="p1" type="button">顯示</button></div>
+    <div class="meter"><i id="bar"></i></div><div class="mtx" id="mtx">建議用一句好記的長句子</div>
+    <label class="lbl" for="p2"><b>再輸入一次</b></label>
+    <div class="field"><input id="p2" type="password" autocomplete="new-password"><button class="eye" data-for="p2" type="button">顯示</button></div>
+    <button class="big" id="go" type="button">產生金鑰</button>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+  <div class="panel" id="out">
+    <div class="steps"><span>① 輸入密碼</span><span class="on">② 貼給 Claude</span></div>
+    <p class="note">把下面整段文字複製，貼回給 Claude。這段文字已經加密，<b>不含你的密碼</b>，可以放心貼。</p>
+    <textarea id="txt" readonly></textarea>
+    <button class="big" id="copy" type="button">複製</button>
+  </div>
+  <a class="back" href="./">← 回登入頁</a>
+</div>
+<script>
+{
+const S=crypto.subtle,ITER=600000,TK='ltb-theme';
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const $=id=>document.getElementById(id);
+const getT=()=>{try{return localStorage.getItem(TK)==='dark'?'dark':'light'}catch(e){return 'light'}};
+const applyT=t=>{document.documentElement.setAttribute('data-theme',t);$('theme').textContent=t==='dark'?'☀ 淺色':'☾ 深色'};
+applyT(getT());
+$('theme').addEventListener('click',()=>{const t=getT()==='dark'?'light':'dark';try{localStorage.setItem(TK,t)}catch(e){}applyT(t)});
+document.querySelectorAll('input').forEach(el=>el.addEventListener('focus',()=>setTimeout(()=>{try{const n=el.value.length;el.setSelectionRange(n,n)}catch(_){}},0)));
+document.querySelectorAll('.eye').forEach(b=>b.addEventListener('click',()=>{const p=$(b.dataset.for),show=p.type==='password';p.type=show?'text':'password';b.textContent=show?'隱藏':'顯示';p.focus()}));
+$('p1').addEventListener('input',()=>{const n=$('p1').value.length,lv=n<10?0:n<14?1:n<20?2:3;
+  $('bar').style.width=[Math.min(n*8,30),55,80,100][lv]+'%';$('bar').style.background=lv<2?'var(--warn)':lv<3?'var(--acc)':'var(--pri)';
+  $('mtx').textContent=['太短，至少 10 個字元','可以，再長一點更安全','不錯','很好'][lv]});
+$('go').addEventListener('click',async()=>{
+  const p1=$('p1').value,p2=$('p2').value;$('err').textContent='';
+  if(p1.length<10){$('err').textContent='密碼至少要 10 個字元';return}
+  if(p1!==p2){$('err').textContent='兩次輸入的密碼不一樣';return}
+  $('go').disabled=true;$('go').textContent='產生中…（約幾秒）';
+  try{
+    const kp=await S.generateKey({name:'RSA-OAEP',modulusLength:3072,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+    const pub=await S.exportKey('spki',kp.publicKey),priv=await S.exportKey('pkcs8',kp.privateKey);
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const base=await S.importKey('raw',new TextEncoder().encode(p1),'PBKDF2',false,['deriveKey']);
+    const wk=await S.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
+    const enc=await S.encrypt({name:'AES-GCM',iv},wk,priv);
+    $('txt').value=JSON.stringify({v:1,iter:ITER,salt:b64(salt),iv:b64(iv),priv:b64(enc),pub:b64(pub)});
+    $('p1').value=$('p2').value='';$('form').style.display='none';$('out').style.display='block';
+  }catch(e){$('err').textContent='發生錯誤：'+e.message+'（請把這段文字貼給 Claude）';$('go').disabled=false;$('go').textContent='產生金鑰'}
+});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('txt').value);$('copy').textContent='已複製 ✓'}catch(e){$('txt').select();$('copy').textContent='請長按文字框手動複製'}
+});
+}
+</script>
+</body>
+</html>
