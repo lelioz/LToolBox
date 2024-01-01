@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>LToolBox</title>
+<script>try{if(localStorage.getItem('ltb-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+:root{color-scheme:light;--bg:#EEF0EA;--card:#F8F9F5;--soft:#E4E8DF;--ink:#2E332D;--mute:#6E766C;--line:#D9DED4;--pri:#5E8B6E;--acc:#A8714C;--warn:#B0564A;--on:#FFFFFF}
+:root[data-theme=dark]{color-scheme:dark;--bg:#20241F;--card:#2A2F2A;--soft:#333933;--ink:#E2E5DC;--mute:#A3AA9F;--line:#3B423B;--pri:#8DBB9C;--acc:#D9A27E;--warn:#E28E80;--on:#1B1F1C}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button{font:inherit}
+a{color:var(--pri)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 6px;max-width:760px;margin:0 auto}
+.top h1{margin:0;font-size:22px;line-height:1.2;white-space:nowrap;font-weight:700}
+.top h1 small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.pill{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;cursor:pointer;white-space:nowrap}
+.wrap{max-width:760px;margin:0 auto;padding:6px 16px 40px}
+/* 登入 */
+#login{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin-top:10px}
+.lbl{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
+.lbl b{color:var(--ink);font-weight:700}
+.field{display:flex;gap:8px}
+.field input{flex:1;font-size:16px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.field input:focus{outline:2px solid var(--pri);outline-offset:1px}
+.eye{min-width:64px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px;cursor:pointer}
+.toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:12px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer;text-align:left}
+.toggle .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.toggle[aria-pressed=true]{border-color:var(--pri);color:var(--pri)}
+.toggle[aria-pressed=true] .dot{background:var(--pri);border-color:var(--pri);box-shadow:inset 0 0 0 4px var(--card)}
+.toggle small{margin-left:auto;color:var(--mute);font-size:12px}
+.big{display:block;width:100%;min-height:52px;margin-top:14px;border:0;border-radius:12px;background:var(--pri);color:var(--on);font-size:17px;font-weight:700;cursor:pointer}
+.big:disabled{opacity:.6}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0;text-align:center}
+.err{color:var(--warn);font-size:14px;min-height:1.4em;margin-top:8px}
+.err a{color:var(--warn)}
+/* 工具列表 */
+#home{display:none}
+.grp{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 8px}
+.grp h2{margin:0;font-size:15px;color:var(--acc);font-weight:700}
+.grp span{font-size:12px;color:var(--mute)}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:620px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tool{display:flex;gap:12px;align-items:center;width:100%;min-height:84px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-align:left;cursor:pointer}
+.tool:active{border-color:var(--pri)}
+.tool .ic{flex:none;width:56px;height:56px;border-radius:12px;background:var(--soft);color:var(--pri);display:grid;place-items:center;font-size:26px;font-weight:700}
+.tool .tx{flex:1;min-width:0}
+.tool b{display:block;font-size:16px;line-height:1.35}
+.tool .ds{font-size:13px;color:var(--mute);line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tool small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.tool .go{flex:none;color:var(--pri);font-size:20px}
+.pub{margin-top:18px;text-decoration:none;border-style:dashed}
+.pub .ic{color:var(--acc)}
+details.dev{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+details.dev>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;padding:0 16px;cursor:pointer;font-weight:700}
+details.dev>summary::-webkit-details-marker{display:none}
+details.dev>summary span{font-weight:400;font-size:13px;color:var(--mute)}
+.devb{padding:0 16px 16px;font-size:14px;color:var(--mute)}
+.danger{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--warn);border-radius:10px;background:var(--card);color:var(--warn);font-size:15px;font-weight:700;cursor:pointer}
+.oops{margin:12px 0;padding:12px 14px;border:1px solid var(--warn);border-radius:10px;color:var(--warn);background:var(--card);font-size:14px;white-space:pre-wrap;word-break:break-word}
+/* 工具檢視 */
+#view{display:none;position:fixed;inset:0;background:var(--bg);flex-direction:column;z-index:5}
+#bar{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--card)}
+#back{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:15px;cursor:pointer;white-space:nowrap}
+#vt{flex:1;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#frame{flex:1;width:100%;border:0;background:var(--bg)}
+#msg{padding:20px 16px;color:var(--mute)}
+/* 對話框 */
+#dlg{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(20,24,20,.5);z-index:9;padding:16px}
+#dlg .box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px 14px}
+#dlg h3{margin:0 0 6px;font-size:17px}
+#dlg p{margin:0;color:var(--mute);font-size:14px}
+#dlg .row{display:flex;gap:10px;margin-top:16px}
+#dlg .row button{flex:1;min-height:48px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+#dlgNo{border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+#dlgYes{border:0;background:var(--warn);color:var(--on)}
+</style>
+</head>
+<body>
+<div class="top"><h1>LToolBox<small id="sub">個人工具箱</small></h1><button class="pill" id="theme" type="button"></button></div>
+
+<div class="wrap">
+  <section id="login">
+    <form class="panel" id="lf" autocomplete="on">
+      <label class="lbl" for="pw"><b>密碼</b>（設定時輸入的那組）</label>
+      <div class="field">
+        <input id="pw" type="password" autocomplete="current-password" enterkeyhint="go">
+        <button class="eye" id="eye" type="button">顯示</button>
+      </div>
+      <button class="toggle" id="remember" type="button" aria-pressed="false"><span class="dot"></span>在這台裝置記住我<small>下次免輸入</small></button>
+      <button class="big" id="go" type="submit">解鎖</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+    <p class="hint">第一次使用？先到 <a href="setup.html">設定頁</a> 設定密碼</p>
+  </section>
+
+  <section id="home">
+    <div id="groups"></div>
+    <details class="dev">
+      <summary>這台裝置<span id="devsum"></span></summary>
+      <div class="devb">
+        <p id="devtxt"></p>
+        <button class="danger" id="lock" type="button">登出</button>
+      </div>
+    </details>
+  </section>
+
+  <a class="tool pub" href="https://lelioz.github.io/hp/"><span class="ic">腦</span><span class="tx"><b>腦迴迷走</b><span class="ds">社團公開網站（不用密碼，給別人看的）</span></span><span class="go">›</span></a>
+</div>
+
+<div id="view">
+  <div id="bar"><button id="back" type="button">← 工具列表</button><span id="vt"></span></div>
+  <div id="msg">解密中…</div>
+  <iframe id="frame" referrerpolicy="no-referrer" title="工具內容"></iframe>
+</div>
+
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="box"><h3 id="dlgT"></h3><p id="dlgP"></p>
+    <div class="row"><button id="dlgNo" type="button">取消</button><button id="dlgYes" type="button"></button></div></div>
+</div>
+
+<script>
+{
+const S=crypto.subtle,KEY='ltb-key',TK='ltb-theme';
+const $=id=>document.getElementById(id);
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const oops=(where,e)=>`<div class="oops">「${esc(where)}」顯示失敗：${esc(e&&e.message||e)}\n請把這段文字貼給 Claude。</div>`;
+
+// 深淺模式：右上角手動切換，預設淺色，不跟裝置
+const getT=()=>{try{return localStorage.getItem(TK)==='dark'?'dark':'light'}catch(e){return 'light'}};
+const applyT=t=>{document.documentElement.setAttribute('data-theme',t);$('theme').textContent=t==='dark'?'☀ 淺色':'☾ 深色'};
+applyT(getT());
+$('theme').addEventListener('click',()=>{const t=getT()==='dark'?'light':'dark';try{localStorage.setItem(TK,t)}catch(e){}applyT(t)});
+addEventListener('storage',e=>{if(e.key===TK)applyT(getT())});
+
+const store={get(){try{return sessionStorage.getItem(KEY)||localStorage.getItem(KEY)}catch(e){return null}},
+  kept(){try{return !!localStorage.getItem(KEY)}catch(e){return false}},
+  set(v,keep){try{sessionStorage.setItem(KEY,v);if(keep)localStorage.setItem(KEY,v)}catch(e){}},
+  clear(){try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY)}catch(e){}}};
+let priv=null,tools=[];
+
+// 頁內確認框
+function ask(title,text,yes){return new Promise(res=>{$('dlgT').textContent=title;$('dlgP').textContent=text;$('dlgYes').textContent=yes;$('dlg').style.display='flex';
+  const done=v=>{$('dlg').style.display='none';$('dlgYes').onclick=$('dlgNo').onclick=null;res(v)};$('dlgYes').onclick=()=>done(true);$('dlgNo').onclick=()=>done(false)})}
+
+const fetchJSON=async u=>{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(!r.ok){const e=new Error(u+' '+r.status);e.status=r.status;e.url=u;throw e}return r.json()};
+const importPriv=pk=>S.importKey('pkcs8',pk,{name:'RSA-OAEP',hash:'SHA-256'},true,['decrypt']);
+async function decrypt(env){
+  const raw=await S.decrypt({name:'RSA-OAEP'},priv,ub(env.k));
+  const aes=await S.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  return new TextDecoder().decode(await S.decrypt({name:'AES-GCM',iv:ub(env.iv)},aes,ub(env.ct)));
+}
+async function unlock(pw,keep){
+  const v=await fetchJSON('vault-key.json');
+  const base=await S.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const wk=await S.deriveKey({name:'PBKDF2',salt:ub(v.salt),iterations:v.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  let pk;try{pk=await S.decrypt({name:'AES-GCM',iv:ub(v.iv)},wk,ub(v.priv))}catch(e){throw new Error('BADPW')}
+  priv=await importPriv(pk);store.set(b64(pk),keep);
+}
+
+// 工具分組（依適用範圍）
+const GROUPS=[['daily','每日更新','排程自動整理'],['booth','同人擺攤','場次現場與準備'],['other','其他工具','']];
+const groupOf=t=>t.group||(/^booth-/.test(t.id)?'booth':/daily/.test(t.id)?'daily':'other');
+const toolHTML=t=>`<button class="tool" type="button" data-id="${esc(t.id)}"><span class="ic">${esc((t.name||'?').trim().charAt(0))}</span><span class="tx"><b>${esc(t.name)}</b><span class="ds">${esc(t.desc||'')}</span>${t.updated?`<small>更新 ${esc(String(t.updated).replace(/-/g,'/'))}</small>`:''}</span><span class="go">›</span></button>`;
+function renderHome(){
+  try{
+    const html=GROUPS.map(([g,name,note])=>{const ts=tools.filter(t=>groupOf(t)===g);if(!ts.length)return '';
+      try{return `<div class="grp"><h2>${esc(name)}</h2><span>${esc(note||ts.length+' 個')}</span></div><div class="list">${ts.map(toolHTML).join('')}</div>`}catch(e){return oops(name,e)}}).join('');
+    $('groups').innerHTML=html||'<p class="hint">還沒有工具。</p>';
+  }catch(e){$('groups').innerHTML=oops('工具列表',e)}
+  const kept=store.kept();$('devsum').textContent=kept?'已記住':'僅這次';
+  $('devtxt').textContent=kept?'這台裝置已記住登入，打開網站就會直接進來。共用或借來的裝置請登出。':'這次登入只在關閉分頁前有效，下次要重新輸入密碼。';
+}
+async function loadHome(){
+  tools=JSON.parse(await decrypt(await fetchJSON('tools/manifest.enc')));
+  $('login').style.display='none';$('home').style.display='block';$('sub').textContent=tools.length+' 個工具';
+  renderHome();route();
+}
+async function openTool(id){
+  const t=tools.find(x=>x.id===id);if(!t){location.hash='';return}
+  $('vt').textContent=t.name;$('view').style.display='flex';$('frame').style.display='none';$('msg').style.display='block';$('msg').textContent='解密中…';
+  try{
+    const html=await decrypt(await fetchJSON('tools/'+encodeURIComponent(id)+'.enc'));
+    $('frame').srcdoc=html;$('msg').style.display='none';$('frame').style.display='block';
+  }catch(e){$('msg').innerHTML=oops(t.name,e)}
+}
+function route(){
+  const id=location.hash.slice(1);
+  if(id&&priv)openTool(id);else{$('view').style.display='none';$('frame').removeAttribute('srcdoc');$('frame').src='about:blank'}
+}
+
+// 登入表單
+const showLogin=()=>{$('login').style.display='block';$('home').style.display='none'};
+$('pw').addEventListener('focus',e=>{const el=e.target;setTimeout(()=>{try{const n=el.value.length;el.setSelectionRange(n,n)}catch(_){}},0)});
+$('eye').addEventListener('click',()=>{const p=$('pw');const show=p.type==='password';p.type=show?'text':'password';$('eye').textContent=show?'隱藏':'顯示';p.focus()});
+$('remember').addEventListener('click',()=>{const b=$('remember');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')});
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();const pw=$('pw').value;if(!pw){$('err').textContent='請輸入密碼';return}
+  $('go').disabled=true;$('go').textContent='解鎖中…';$('err').textContent='';
+  try{await unlock(pw,$('remember').getAttribute('aria-pressed')==='true');$('pw').value='';await loadHome()}
+  catch(e){
+    if(e.message==='BADPW')$('err').textContent='密碼不對，再試一次。';
+    else if(e.status===404&&e.url==='vault-key.json')$('err').innerHTML='還沒設定密碼，請先到 <a href="setup.html">設定頁</a>。';
+    else if(e.status)$('err').textContent='網站還在更新中，請過一兩分鐘再試。（'+e.message+'）';
+    else $('err').textContent='無法連線，請確認網路後再試。（'+e.message+'）';
+  }
+  $('go').disabled=false;$('go').textContent='解鎖';
+});
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.tool');if(b)location.hash=b.dataset.id});
+$('back').addEventListener('click',()=>{location.hash=''});
+$('lock').addEventListener('click',async()=>{
+  if(!await ask('登出這台裝置？','登出後要重新輸入密碼才能使用。工具裡自己存的資料不會被刪掉。','登出'))return;
+  store.clear();priv=null;location.hash='';location.reload();
+});
+addEventListener('hashchange',route);
+async function boot(){
+  const s=store.get();
+  if(s){
+    try{priv=await importPriv(ub(s));await loadHome();return}
+    catch(e){
+      // 只有金鑰對不上（例如重設過密碼）才清掉記住的登入；網路問題保留，讓使用者重試
+      if(e&&(e.name==='OperationError'||e.name==='DataError'||e instanceof SyntaxError)){store.clear();priv=null}
+      else{showLogin();$('err').innerHTML='連不上網站，已保留登入。<a href="#" id="retry">重試</a>';$('retry').onclick=ev=>{ev.preventDefault();$('err').textContent='';boot()};return}
+    }
+  }
+  showLogin();
+}
+boot();
+}
+</script>
+</body>
+</html>
